@@ -2,26 +2,33 @@
  * Example app demonstrating FilterBuilder usage
  */
 
-import React, { useState } from 'react';
-import { FilterBuilder, useFilterAPI, buildFilterUrl } from '@agfilter/core';
-import type { FilterRoot, FilterSchema } from '@agfilter/core';
-import { usersSchema, usersExampleFilter } from './datasets/users';
-import { productsSchema, productsExampleFilter } from './datasets/products';
+import React, { useState } from "react";
+import { FilterBuilder, useFilterAPI, buildFilterUrl } from "@agfilter/core";
+import type { FilterRoot, FilterSchema } from "@agfilter/core";
+import { usersSchema, usersExampleFilter } from "./datasets/users";
+import { productsSchema, productsExampleFilter } from "./datasets/products";
+import { CarsSchema } from "./datasets/cars";
 
-type Dataset = 'users' | 'products';
-type RequestMethod = 'GET' | 'POST';
+type Dataset = "users" | "products" | "cars";
+type RequestMethod = "GET" | "POST";
 
 const App: React.FC = () => {
-  const [dataset, setDataset] = useState<Dataset>('users');
-  const [method, setMethod] = useState<RequestMethod>('GET');
+  const [dataset, setDataset] = useState<Dataset>("users");
+  const [method, setMethod] = useState<RequestMethod>("GET");
   const [currentFilter, setCurrentFilter] = useState<FilterRoot | null>(null);
   const [isValid, setIsValid] = useState(false);
 
   const { loading, error, data, send, buildUrl } = useFilterAPI();
 
   // Get current schema and example
-  const schema: FilterSchema = dataset === 'users' ? usersSchema : productsSchema;
-  const exampleFilter = dataset === 'users' ? usersExampleFilter : productsExampleFilter;
+  const schema: FilterSchema =
+    dataset === "users"
+      ? usersSchema
+      : dataset === "cars"
+      ? CarsSchema
+      : productsSchema;
+  const exampleFilter =
+    dataset === "users" ? usersExampleFilter : productsExampleFilter;
 
   const handleFilterChange = (filter: FilterRoot, valid: boolean) => {
     setCurrentFilter(filter);
@@ -32,16 +39,15 @@ const App: React.FC = () => {
     // Mock API endpoint
     const apiUrl = `https://api.example.com/${dataset}`;
 
-    console.log('Submitting filter:', filter);
-    console.log('Method:', method);
+    console.log("Submitting filter:", filter);
+    console.log("Method:", method);
 
-    if (method === 'GET') {
+    if (method === "GET") {
       const fullUrl = buildUrl(filter, apiUrl);
-      console.log('GET URL:', fullUrl);
+      console.log("GET URL:", fullUrl);
     } else {
-      console.log('POST Body:', JSON.stringify(filter, null, 2));
+      console.log("POST Body:", JSON.stringify(filter, null, 2));
     }
-
     // In a real app, you would call:
     // await send(filter, { url: apiUrl, method });
 
@@ -54,67 +60,94 @@ const App: React.FC = () => {
   };
 
   return (
-    <div style={{ padding: '24px', maxWidth: '1200px', margin: '0 auto', fontFamily: 'system-ui, sans-serif' }}>
-      <h1 style={{ marginBottom: '8px' }}>AgFilter - Filter Builder Demo</h1>
-      <p style={{ color: '#666', marginBottom: '24px' }}>
+    <div
+      style={{
+        padding: "24px",
+        maxWidth: "1200px",
+        margin: "0 auto",
+        fontFamily: "system-ui, sans-serif",
+      }}
+    >
+      <h1 style={{ marginBottom: "8px" }}>AgFilter - Filter Builder Demo</h1>
+      <p style={{ color: "#666", marginBottom: "24px" }}>
         A reusable, schema-driven filter builder for React applications
       </p>
 
       {/* Dataset Selector */}
-      <div style={{ marginBottom: '24px', padding: '16px', backgroundColor: '#f5f5f5', borderRadius: '8px' }}>
-        <div style={{ marginBottom: '12px' }}>
-          <label style={{ fontWeight: 'bold', marginRight: '12px' }}>Dataset:</label>
-          <label style={{ marginRight: '16px' }}>
+      <div
+        style={{
+          marginBottom: "24px",
+          padding: "16px",
+          backgroundColor: "#f5f5f5",
+          borderRadius: "8px",
+        }}
+      >
+        <div style={{ marginBottom: "12px" }}>
+          <label style={{ fontWeight: "bold", marginRight: "12px" }}>
+            Dataset:
+          </label>
+          <label style={{ marginRight: "16px" }}>
             <input
               type="radio"
               value="users"
-              checked={dataset === 'users'}
-              onChange={() => setDataset('users')}
-            />
-            {' '}Users
+              checked={dataset === "users"}
+              onChange={() => setDataset("users")}
+            />{" "}
+            Users
           </label>
           <label>
             <input
               type="radio"
               value="products"
-              checked={dataset === 'products'}
-              onChange={() => setDataset('products')}
-            />
-            {' '}Products
+              checked={dataset === "products"}
+              onChange={() => setDataset("products")}
+            />{" "}
+            Products
+          </label>
+          <label>
+            <input
+              type="radio"
+              value="cars"
+              checked={dataset === "cars"}
+              onChange={() => setDataset("cars")}
+            />{" "}
+            Cars
           </label>
         </div>
 
-        <div style={{ marginBottom: '12px' }}>
-          <label style={{ fontWeight: 'bold', marginRight: '12px' }}>Request Method:</label>
-          <label style={{ marginRight: '16px' }}>
+        <div style={{ marginBottom: "12px" }}>
+          <label style={{ fontWeight: "bold", marginRight: "12px" }}>
+            Request Method:
+          </label>
+          <label style={{ marginRight: "16px" }}>
             <input
               type="radio"
               value="GET"
-              checked={method === 'GET'}
-              onChange={() => setMethod('GET')}
-            />
-            {' '}GET (Query String)
+              checked={method === "GET"}
+              onChange={() => setMethod("GET")}
+            />{" "}
+            GET (Query String)
           </label>
           <label>
             <input
               type="radio"
               value="POST"
-              checked={method === 'POST'}
-              onChange={() => setMethod('POST')}
-            />
-            {' '}POST (JSON Body)
+              checked={method === "POST"}
+              onChange={() => setMethod("POST")}
+            />{" "}
+            POST (JSON Body)
           </label>
         </div>
 
         <button
           onClick={loadExample}
           style={{
-            padding: '8px 16px',
-            cursor: 'pointer',
-            backgroundColor: '#28a745',
-            color: '#fff',
-            border: 'none',
-            borderRadius: '4px',
+            padding: "8px 16px",
+            cursor: "pointer",
+            backgroundColor: "#28a745",
+            color: "#fff",
+            border: "none",
+            borderRadius: "4px",
           }}
         >
           Load Example Filter
@@ -122,10 +155,12 @@ const App: React.FC = () => {
       </div>
 
       {/* Filter Builder */}
-      <div style={{ marginBottom: '24px' }}>
+      <div style={{ marginBottom: "24px" }}>
         <h2>Build Your Filter</h2>
         <FilterBuilder
-          key={`${dataset}-${currentFilter ? JSON.stringify(currentFilter) : 'empty'}`}
+          key={`${dataset}-${
+            currentFilter ? JSON.stringify(currentFilter) : "empty"
+          }`}
           schema={schema}
           initialFilter={currentFilter || undefined}
           onChange={handleFilterChange}
@@ -135,18 +170,25 @@ const App: React.FC = () => {
 
       {/* API Preview */}
       {currentFilter && isValid && (
-        <div style={{ marginBottom: '24px', padding: '16px', backgroundColor: '#e7f3ff', borderRadius: '8px' }}>
+        <div
+          style={{
+            marginBottom: "24px",
+            padding: "16px",
+            backgroundColor: "#e7f3ff",
+            borderRadius: "8px",
+          }}
+        >
           <h3>API Request Preview</h3>
-          {method === 'GET' ? (
+          {method === "GET" ? (
             <div>
               <strong>GET Request URL:</strong>
               <pre
                 style={{
-                  backgroundColor: '#fff',
-                  padding: '12px',
-                  borderRadius: '4px',
-                  overflow: 'auto',
-                  marginTop: '8px',
+                  backgroundColor: "#fff",
+                  padding: "12px",
+                  borderRadius: "4px",
+                  overflow: "auto",
+                  marginTop: "8px",
                 }}
               >
                 {buildUrl(currentFilter, `https://api.example.com/${dataset}`)}
@@ -155,16 +197,20 @@ const App: React.FC = () => {
           ) : (
             <div>
               <strong>POST Request:</strong>
-              <div style={{ marginTop: '8px' }}>
-                <div><strong>URL:</strong> https://api.example.com/{dataset}</div>
-                <div><strong>Body:</strong></div>
+              <div style={{ marginTop: "8px" }}>
+                <div>
+                  <strong>URL:</strong> https://api.example.com/{dataset}
+                </div>
+                <div>
+                  <strong>Body:</strong>
+                </div>
                 <pre
                   style={{
-                    backgroundColor: '#fff',
-                    padding: '12px',
-                    borderRadius: '4px',
-                    overflow: 'auto',
-                    marginTop: '8px',
+                    backgroundColor: "#fff",
+                    padding: "12px",
+                    borderRadius: "4px",
+                    overflow: "auto",
+                    marginTop: "8px",
                   }}
                 >
                   {JSON.stringify(currentFilter, null, 2)}
@@ -176,16 +222,18 @@ const App: React.FC = () => {
       )}
 
       {/* Schema Info */}
-      <details style={{ marginTop: '24px' }}>
-        <summary style={{ cursor: 'pointer', fontWeight: 'bold', marginBottom: '8px' }}>
+      <details style={{ marginTop: "24px" }}>
+        <summary
+          style={{ cursor: "pointer", fontWeight: "bold", marginBottom: "8px" }}
+        >
           View Schema Configuration
         </summary>
         <pre
           style={{
-            backgroundColor: '#f4f4f4',
-            padding: '12px',
-            borderRadius: '4px',
-            overflow: 'auto',
+            backgroundColor: "#f4f4f4",
+            padding: "12px",
+            borderRadius: "4px",
+            overflow: "auto",
           }}
         >
           {JSON.stringify(schema, null, 2)}
@@ -193,7 +241,14 @@ const App: React.FC = () => {
       </details>
 
       {/* Usage Info */}
-      <div style={{ marginTop: '32px', padding: '16px', backgroundColor: '#fff3cd', borderRadius: '8px' }}>
+      <div
+        style={{
+          marginTop: "32px",
+          padding: "16px",
+          backgroundColor: "#fff3cd",
+          borderRadius: "8px",
+        }}
+      >
         <h3>How to Use</h3>
         <ol>
           <li>Select a dataset (Users or Products)</li>

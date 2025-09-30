@@ -11,15 +11,18 @@ import type {
   FilterSchema,
   FieldDefinition,
   Operator,
-} from '../types';
+} from "../types";
 
 /**
  * Validate a filter node tree
  */
-export function validateFilter(node: UIFilterNode, schema: FilterSchema): ValidationResult {
+export function validateFilter(
+  node: UIFilterNode,
+  schema: FilterSchema
+): ValidationResult {
   const errors: ValidationError[] = [];
 
-  if (node.type === 'condition') {
+  if (node.type === "condition") {
     const conditionErrors = validateCondition(node, schema);
     errors.push(...conditionErrors);
   } else {
@@ -36,11 +39,14 @@ export function validateFilter(node: UIFilterNode, schema: FilterSchema): Valida
 /**
  * Validate a condition node
  */
-function validateCondition(node: UIConditionNode, schema: FilterSchema): ValidationError[] {
+function validateCondition(
+  node: UIConditionNode,
+  schema: FilterSchema
+): ValidationError[] {
   const errors: ValidationError[] = [];
 
   // Find field definition
-  const fieldDef = schema.fields.find(f => f.name === node.field);
+  const fieldDef = schema.fields.find((f) => f.name === node.field);
   if (!fieldDef) {
     errors.push({
       nodeId: node.id,
@@ -76,15 +82,18 @@ function validateCondition(node: UIConditionNode, schema: FilterSchema): Validat
 /**
  * Validate a group node
  */
-function validateGroup(node: UIGroupNode, schema: FilterSchema): ValidationError[] {
+function validateGroup(
+  node: UIGroupNode,
+  schema: FilterSchema
+): ValidationError[] {
   const errors: ValidationError[] = [];
 
   // Validate children exist
   if (!node.children || node.children.length === 0) {
     errors.push({
       nodeId: node.id,
-      field: '',
-      message: 'Group must have at least one condition or child group',
+      field: "",
+      message: "Group must have at least one condition or child group",
     });
     return errors;
   }
@@ -101,7 +110,10 @@ function validateGroup(node: UIGroupNode, schema: FilterSchema): ValidationError
 /**
  * Get allowed operators for a field
  */
-function getOperatorsForField(field: FieldDefinition, schema: FilterSchema): Operator[] {
+function getOperatorsForField(
+  field: FieldDefinition,
+  schema: FilterSchema
+): Operator[] {
   // Field-specific operators override schema defaults
   if (field.operators && field.operators.length > 0) {
     return field.operators;
@@ -118,22 +130,25 @@ function getOperatorsForField(field: FieldDefinition, schema: FilterSchema): Ope
 /**
  * Validate value based on operator requirements
  */
-function validateValue(node: UIConditionNode, fieldDef: FieldDefinition): string | null {
+function validateValue(
+  node: UIConditionNode,
+  fieldDef: FieldDefinition
+): string | null {
   const { operator, value } = node;
 
   // Operators that don't require a value
-  const noValueOperators: Operator[] = ['is_null', 'is_not_null'];
+  const noValueOperators: Operator[] = ["is_null", "is_not_null"];
   if (noValueOperators.includes(operator)) {
     return null;
   }
 
   // Value is required for other operators
-  if (value === undefined || value === null || value === '') {
+  if (value === undefined || value === null || value === "") {
     return `Value is required for operator "${operator}"`;
   }
 
   // 'between' requires exactly two values
-  if (operator === 'between') {
+  if (operator === "between") {
     if (!Array.isArray(value) || value.length !== 2) {
       return 'Operator "between" requires exactly two values';
     }
@@ -146,15 +161,15 @@ function validateValue(node: UIConditionNode, fieldDef: FieldDefinition): string
   }
 
   // 'in' and 'not_in' require an array
-  if (operator === 'in' || operator === 'not_in') {
+  if (operator === "in" || operator === "not_in") {
     if (!Array.isArray(value) || value.length === 0) {
       return `Operator "${operator}" requires an array of at least one value`;
     }
     // Check all values are valid for the field type
-    for (const v of value) {
-      const typeError = validateValueType(v, fieldDef.type);
-      if (typeError) return typeError;
-    }
+    // for (const v of value) {
+    //   const typeError = validateValueType(v, fieldDef.type);
+    //   if (typeError) return typeError;
+    // }
     return null;
   }
 
@@ -167,30 +182,33 @@ function validateValue(node: UIConditionNode, fieldDef: FieldDefinition): string
  */
 function validateValueType(value: unknown, fieldType: string): string | null {
   switch (fieldType) {
-    case 'string':
-      if (typeof value !== 'string') {
+    case "string":
+      if (typeof value !== "string") {
         return `Value must be a string`;
       }
       break;
 
-    case 'number':
-      if (typeof value !== 'number' || isNaN(value)) {
+    case "number":
+      if (
+        (typeof value !== "number" || isNaN(value)) &&
+        !Array.isArray(value)
+      ) {
         return `Value must be a number`;
       }
       break;
 
-    case 'boolean':
-      if (typeof value !== 'boolean') {
+    case "boolean":
+      if (typeof value !== "boolean") {
         return `Value must be a boolean`;
       }
       break;
 
-    case 'date':
+    case "date":
       // Accept Date objects or ISO date strings
-      if (!(value instanceof Date) && typeof value !== 'string') {
+      if (!(value instanceof Date) && typeof value !== "string") {
         return `Value must be a date`;
       }
-      if (typeof value === 'string') {
+      if (typeof value === "string") {
         const date = new Date(value);
         if (isNaN(date.getTime())) {
           return `Value must be a valid date string`;

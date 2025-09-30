@@ -29,30 +29,30 @@ yarn add @agfilter/core react react-dom
 ## Quick Start
 
 ```tsx
-import { FilterBuilder } from '@agfilter/core';
-import type { FilterSchema, FilterRoot } from '@agfilter/core';
+import { FilterBuilder } from "@agfilter/core";
+import type { FilterSchema, FilterRoot } from "@agfilter/core";
 
 const schema: FilterSchema = {
   fields: [
-    { name: 'age', label: 'Age', type: 'number' },
-    { name: 'name', label: 'Name', type: 'string' },
-    { name: 'isActive', label: 'Active', type: 'boolean' },
+    { name: "age", label: "Age", type: "number" },
+    { name: "name", label: "Name", type: "string" },
+    { name: "isActive", label: "Active", type: "boolean" },
   ],
   operatorsByType: {
-    string: ['eq', 'neq', 'contains', 'starts_with', 'ends_with'],
-    number: ['eq', 'neq', 'gt', 'lt', 'between'],
-    boolean: ['eq', 'neq'],
-    date: ['eq', 'neq', 'before', 'after', 'between'],
+    string: ["eq", "neq", "contains", "starts_with", "ends_with"],
+    number: ["eq", "neq", "gt", "lt", "between"],
+    boolean: ["eq", "neq"],
+    date: ["eq", "neq", "before", "after", "between"],
   },
 };
 
 function MyApp() {
   const handleFilterChange = (filter: FilterRoot, valid: boolean) => {
-    console.log('Filter changed:', filter, 'Valid:', valid);
+    console.log("Filter changed:", filter, "Valid:", valid);
   };
 
   const handleSubmit = (filter: FilterRoot) => {
-    console.log('Filter submitted:', filter);
+    console.log("Filter submitted:", filter);
     // Send to your API
   };
 
@@ -97,9 +97,9 @@ interface FilterSchema {
 }
 
 interface FieldDefinition {
-  name: string;        // Field identifier
-  label: string;       // Display label
-  type: FieldType;     // 'string' | 'number' | 'boolean' | 'date'
+  name: string; // Field identifier
+  label: string; // Display label
+  type: FieldType; // 'string' | 'number' | 'boolean' | 'date'
   operators?: Operator[]; // Override default operators for this field
 }
 ```
@@ -120,6 +120,7 @@ interface FilterBuilderConfig {
 ### Supported Operators
 
 #### String Operators
+
 - `eq` - equals
 - `neq` - not equals
 - `contains` - contains substring
@@ -131,6 +132,7 @@ interface FilterBuilderConfig {
 - `is_not_null` - is not null
 
 #### Number Operators
+
 - `eq` - equals
 - `neq` - not equals
 - `gt` - greater than
@@ -144,12 +146,14 @@ interface FilterBuilderConfig {
 - `is_not_null` - is not null
 
 #### Boolean Operators
+
 - `eq` - equals
 - `neq` - not equals
 - `is_null` - is null
 - `is_not_null` - is not null
 
 #### Date Operators
+
 - `eq` - equals
 - `neq` - not equals
 - `before` - before date
@@ -163,21 +167,21 @@ interface FilterBuilderConfig {
 ### Using GET Requests (Query String)
 
 ```typescript
-import { useFilterAPI, buildFilterUrl } from '@agfilter/core';
+import { useFilterAPI, buildFilterUrl } from "@agfilter/core";
 
 function MyComponent() {
   const { send, buildUrl } = useFilterAPI();
 
   const handleSubmit = async (filter: FilterRoot) => {
     // Option 1: Build URL manually
-    const url = buildUrl(filter, 'https://api.example.com/users', 'filter');
+    const url = buildUrl(filter, "https://api.example.com/users", "filter");
     console.log(url); // https://api.example.com/users?filter=%7B...
 
     // Option 2: Send with hook
     await send(filter, {
-      url: 'https://api.example.com/users',
-      method: 'GET',
-      queryParamName: 'filter', // default: 'filter'
+      url: "https://api.example.com/users",
+      method: "GET",
+      queryParamName: "filter", // default: 'filter'
       onSuccess: (data) => console.log(data),
       onError: (error) => console.error(error),
     });
@@ -188,20 +192,20 @@ function MyComponent() {
 ### Using POST Requests (JSON Body)
 
 ```typescript
-import { useFilterAPI } from '@agfilter/core';
+import { useFilterAPI } from "@agfilter/core";
 
 function MyComponent() {
   const { send, loading, error, data } = useFilterAPI();
 
   const handleSubmit = async (filter: FilterRoot) => {
     await send(filter, {
-      url: 'https://api.example.com/users',
-      method: 'POST',
+      url: "https://api.example.com/users",
+      method: "POST",
       headers: {
-        'Authorization': 'Bearer token123',
+        Authorization: "Bearer token123",
       },
-      onSuccess: (data) => console.log('Success:', data),
-      onError: (error) => console.error('Error:', error),
+      onSuccess: (data) => console.log("Success:", data),
+      onError: (error) => console.error("Error:", error),
     });
   };
 
@@ -222,23 +226,23 @@ Override operators for specific fields:
 const schema: FilterSchema = {
   fields: [
     {
-      name: 'email',
-      label: 'Email',
-      type: 'string',
-      operators: ['eq', 'neq', 'contains'] // Only these operators
+      name: "email",
+      label: "Email",
+      type: "string",
+      operators: ["eq", "neq", "contains"], // Only these operators
     },
     {
-      name: 'age',
-      label: 'Age',
-      type: 'number'
+      name: "age",
+      label: "Age",
+      type: "number",
       // Uses default number operators from operatorsByType
     },
   ],
   operatorsByType: {
-    string: ['eq', 'neq', 'contains', 'starts_with'],
-    number: ['eq', 'neq', 'gt', 'lt', 'between'],
-    boolean: ['eq'],
-    date: ['eq', 'before', 'after'],
+    string: ["eq", "neq", "contains", "starts_with"],
+    number: ["eq", "neq", "gt", "lt", "between"],
+    boolean: ["eq"],
+    date: ["eq", "before", "after"],
   },
 };
 ```
@@ -248,8 +252,8 @@ const schema: FilterSchema = {
 ```typescript
 const initialFilter: FilterRoot = {
   and: [
-    { field: 'age', operator: 'gt', value: 18 },
-    { field: 'isActive', operator: 'eq', value: true },
+    { field: "age", operator: "gt", value: 18 },
+    { field: "isActive", operator: "eq", value: true },
   ],
 };
 
@@ -257,7 +261,7 @@ const initialFilter: FilterRoot = {
   schema={schema}
   initialFilter={initialFilter}
   onChange={handleChange}
-/>
+/>;
 ```
 
 ### Manual Serialization/Deserialization
@@ -266,8 +270,8 @@ const initialFilter: FilterRoot = {
 import {
   serializeFilterRoot,
   deserializeFilter,
-  validateFilter
-} from '@agfilter/core';
+  validateFilter,
+} from "@agfilter/core";
 
 // Serialize UI state to JSON
 const jsonFilter = serializeFilterRoot(uiNodeTree);
@@ -287,15 +291,15 @@ if (!validation.valid) {
 ```typescript
 import {
   encodeFilterToQueryString,
-  decodeFilterFromQueryString
-} from '@agfilter/core';
+  decodeFilterFromQueryString,
+} from "@agfilter/core";
 
 // Encode to query string
-const queryString = encodeFilterToQueryString(filter, 'filter');
+const queryString = encodeFilterToQueryString(filter, "filter");
 // => "filter=%7B%22and%22%3A%5B..."
 
 // Decode from query string
-const filter = decodeFilterFromQueryString(queryString, 'filter');
+const filter = decodeFilterFromQueryString(queryString, "filter");
 ```
 
 ## Architecture Decisions
@@ -323,6 +327,7 @@ The library only depends on React as a peer dependency, keeping bundle size mini
 ## Examples
 
 See the `/src/example` directory for complete examples including:
+
 - **Users Dataset**: Filtering users by age, role, status, etc.
 - **Products Dataset**: Filtering products by price, category, stock, etc.
 - **GET vs POST**: Examples of both request methods
@@ -351,6 +356,7 @@ npm run test:ui
 ```
 
 The library includes:
+
 - **Unit tests**: Serialization, validation, API encoding
 - **Integration tests**: Component interactions, user workflows
 
@@ -377,17 +383,3 @@ MIT
 ## Contributing
 
 Contributions welcome! Please open an issue or PR on GitHub.
-
-## Roadmap
-
-- [ ] Drag-and-drop reordering
-- [ ] Copy/paste conditions
-- [ ] Undo/redo
-- [ ] Custom operator functions
-- [ ] Styling/theming system
-- [ ] Export/import filter templates
-- [ ] Accessibility improvements
-
-## Credits
-
-Built with ❤️ using React, TypeScript, and Vite.
